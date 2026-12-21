@@ -1,0 +1,90 @@
+<script>
+    //  ***************************cash popup all entries view****************//
+
+    $(".cashanchore").click(function () {
+        output="";
+        console.log("cashanchore clicked");
+        let id = $(this).attr("data-eid");
+        console.log(id);
+        mydata = {eid:id}
+        $.ajax({
+            url: "{% url 'view_cash_popup_entry'%}",
+            method: "GET",
+            data: mydata,
+            success:function(data){
+                if(data.status == 1){
+                    x = data.entry_history;
+                    console.log("Entries....");
+                    for(i=0;i<x.length;i++){
+                        output += "<tr><th>" +x[i].cash_date + "</th><th>" + x[i].cash_history + "</th>";
+                    }
+                    $(".tcashbody").html(output);
+                }
+                else{
+                    $(".tcashbody").html("No entries here...");
+                }
+                
+            },
+        });
+    });
+
+    //  ***************************Diesel popup all entries view****************//
+    
+    $(".dieselanchore").click(function () {
+        output="";
+        console.log("diesel anchore clicked");
+        let id = $(this).attr("data-eid");
+        console.log(id);
+        mydata = {eid:id}
+        $.ajax({
+            url: "{% url 'view_diesel_popup_entry'%}",
+            method: "GET",
+            data: mydata,
+            success:function(data){
+                if(data.status == 1){
+                    x = data.entry_history;
+                    console.log("Entries....");
+                    for(i=0;i<x.length;i++){
+                        output += "<tr><th>" +x[i].diesel_date + "</th><th>" + x[i].diesel_history + "</th>";
+                    }
+                    $(".tdieselbody").html(output);
+                }
+                else{
+                    $(".tdieselbody").html("No entries here...");
+                }
+                
+            },
+        });
+    });
+
+     //  ***************************Rtgs popup all entries view****************//
+    
+    $(".rtgsanchore").click(function () {
+        output="";
+        console.log("rtgs anchore clicked");
+        let id = $(this).attr("data-eid");
+        console.log(id);
+        mydata = {eid:id}
+        $.ajax({
+            url: "{% url 'view_rtgs_popup_entry'%}",
+            method: "GET",
+            data: mydata,
+            success:function(data){
+                if(data.status == 1){
+                    x = data.entry_history;
+                    console.log("Entries....");
+                    for(i=0;i<x.length;i++){
+                        output += "<tr><th>" +x[i].rtgs_date + "</th><th>" + x[i].rtgs_history + "</th>";
+                    }
+                    $(".trtgsbody").html(output);
+                }
+                else{
+                    $(".trtgsbody").html("No entries here...");
+                }
+                
+            },
+        });
+    });
+
+
+</script>

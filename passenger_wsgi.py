@@ -1,0 +1,1 @@
+from shri_ganesh_transport.wsgi import application

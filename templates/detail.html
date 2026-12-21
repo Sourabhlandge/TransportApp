@@ -1,0 +1,115 @@
+{% extends 'base1.html' %}
+{% block content %}
+<br><br><br><br>
+<div class="detail_media">
+    <table>
+        <tr>
+            <th class="detail_head" colspan="2">Receipt</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Lr_NO:</th>
+            <th>{{ entry.lr_no }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Firm Name:</th>
+            <th>{{ entry.firm_name }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Date:</th>
+            <th>{{ entry.date }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Vehicle_no:</th>
+            <th>{{ entry.vehicle_no }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Location:</th>
+            <th>{{ entry.location }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Freight Amount:</th>
+            <th>{{ entry.amount }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Cash:</th>
+            <th>{{ entry.cash }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Diesel:</th>
+            <th>{{ entry.diesel }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">RTGS:</th>
+            <th>{{ entry.rtgs }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Commission:</th>
+            <th>{{ entry.commission }}</th>
+        </tr>
+        <!-- <tr>
+            <th class="detail_title">Frade:</th>
+            <th>{{ entry.frade }}</th>
+        </tr> -->
+        <tr>
+            <th class="detail_title">Company Freight:</th>
+            <th>{{ entry.company_frade }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Status:</th>
+            <th>{{ entry.status|title }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Total_balance:</th>
+            <th>{{ entry.total_balance }}</th>
+        </tr>
+        <tr>
+            <th colspan="2">
+                <a href="{% url 'pdf_report' pk=entry.id %}">Download PDF</a>
+            </th>
+        </tr>
+    </table>
+    <br><br>
+</div>
+{% if cash_detail or diesel_detail or rtgs_detail %}
+    <div style="margin:-47% 75%; width: 250px;">
+        <table style="width: 250px;">
+            <tr>
+                <th colspan="2"><h5 style="text-align: center;">Advance & Payments Received</h5></th>
+            </tr>
+
+            <!-- Cash history detail -->
+
+            {% if cash_detail %}
+                {% for c in cash_detail %}
+                    <tr>
+                        <td>Cash:&nbsp;{{ c.cash_date }}</td>
+                        <td>{{ c.cash_history }}</td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Diesel history detail -->
+
+            {% if diesel_detail %}
+                {% for d in diesel_detail %}
+                    <tr>
+                        <td>Diesel:&nbsp;{{ d.diesel_date }}</td>
+                        <td>{{ d.diesel_history }}</td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Rtgs history detail -->
+
+            {% if rtgs_detail %}
+                {% for r in rtgs_detail %}
+                    <tr>
+                        <td>Rtgs:&nbsp;{{ r.rtgs_date }}</td>
+                        <td>{{ r.rtgs_history }}</td>
+                    </tr>
+                {% endfor %}
+            {% endif %}      
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

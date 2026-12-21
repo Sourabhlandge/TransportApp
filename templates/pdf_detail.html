@@ -1,0 +1,387 @@
+{% load static %}
+{% load humanize %}
+
+<!-- -----------------------Create PDF For Single Record or entry---------------------------- -->
+
+{% if entry %}
+<head>
+    <style>
+        table {
+            width: 95%;
+            border-spacing: 0;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            text-align: left;
+            padding: 6px;
+            margin: 0;
+            border: 1px solid darkblue;
+        }
+
+        .detail_head {
+            font-size: 30px;
+            color: black;
+            background-color: lavender;
+            text-align: center;
+        }
+
+        .detail_title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #0a53be;
+        }
+
+        th {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<div>
+    <table border="1">
+        <tr>
+            <th class="detail_head" colspan="2">Receipt</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Firm Name:</th>
+            <th>{{ entry.firm_name }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Lr_NO:</th>
+            <th>{{ entry.lr_no }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Date:</th>
+            <th>{{ entry.date }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Vehicle_no:</th>
+            <th>{{ entry.vehicle_no }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Location:</th>
+            <th>{{ entry.location }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Freight Amount:</th>
+            <th>{{ entry.amount|intcomma }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Cash:</th>
+            <th>{{ entry.cash|intcomma }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Diesel:</th>
+            <th>{{ entry.diesel|intcomma }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Rtgs:</th>
+            <th>{{ entry.rtgs|intcomma }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Commission:</th>
+            <th>{{ entry.commission|intcomma }}</th>
+        </tr>
+        <!-- <tr>
+            <th class="detail_title">Frade:</th>
+            <th>{{ entry.frade|intcomma }}</th>
+        </tr> -->
+        <tr>
+            <th class="detail_title">Total_balance:</th>
+            <th>{{ entry.total_balance|intcomma }}</th>
+        </tr>
+        <tr>
+            <th class="detail_title">Status:</th>
+            <th>{{ entry.status|title }}</th>
+        </tr>
+    </table>
+</div><br><br>
+    {% if cash_detail or diesel_detail or rtgs_detail %}
+        <div style="margin:2% 50%; width: 150px;">
+            <table style="width: 150px;">
+                <tr>
+                    <th colspan="2"><h5 style="text-align: center;">Advance & Payments Received</h5></th>
+                </tr>
+
+                <!-- Cash history detail -->
+
+                {% if cash_detail %}
+                    {% for c in cash_detail %}
+                        <tr>
+                            <td>Cash:&nbsp;{{ c.cash_date }}</td>
+                            <td>{{ c.cash_history }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Diesel history detail -->
+
+                {% if diesel_detail %}
+                    {% for d in diesel_detail %}
+                        <tr>
+                            <td>Diesel:&nbsp;{{ d.diesel_date }}</td>
+                            <td>{{ d.diesel_history }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Rtgs history detail -->
+
+                {% if rtgs_detail %}
+                    {% for r in rtgs_detail %}
+                        <tr>
+                            <td>Rtgs:&nbsp;{{ r.rtgs_date }}</td>
+                            <td>{{ r.rtgs_history }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}      
+            </table>
+        </div>
+    {% endif %}
+{% endif %}
+
+<!-- -----------------------Create PDF For Search ---------------------------- -->
+
+{% if search_results %}
+
+<head>
+    <style>
+        table {
+            height: 60px;
+            width: 100%;
+            border: 1px solid rgb(114, 114, 184);
+        }
+    </style>
+</head>
+<div>
+    <div style="margin-top: 10%;margin-left: 5%">
+        <h1 align="center" style="font-weight: bold;font-size: 25px">ENTRIES</h1>
+        <div>
+            <table style="border: rgb(49, 49, 49);">
+                <tr style="font-size: 11px;background-color:#77b6e2;" class="table_header">
+                    <th colspan="3">S.NO.</th>
+                    <th colspan="4">DATE</th>
+                    <th colspan="6">Firm Name</th>
+                    <th colspan="3">LR No.</th>
+                    <th colspan="6">VEHICLE NO.</th>
+                    <th colspan="6">LOCATION</th>
+                    <th colspan="6">FRADE AMOUNT</th>
+                    <th colspan="6">CASH</th>
+                    <th colspan="6">DIESEL</th>
+                    <th colspan="6">RTGS</th>
+                    <th colspan="6">COMM-<br>ISSION</th>
+                    <th colspan="6">TOTAL BALANCE</th>
+                    <th colspan="6">STATUS</th>
+                </tr>
+                {% for entry in search_results %}
+                <tr>
+                    <th colspan="3">{{ forloop.revcounter }}</th>
+                    <th colspan="4">{{ entry.date }}</th>
+                    <th colspan="6">{{ entry.firm_name }}</th>
+                    <th colspan="3">{{ entry.lr_no }}</th>
+                    <th colspan="6">{{ entry.vehicle_no|upper }}</th>
+                    <th colspan="6">{{ entry.location|title }}</th>
+                    <th colspan="6">{{ entry.amount|intcomma }}</th>
+                    <th colspan="6">{{ entry.cash|intcomma }}</th>
+                    <th colspan="6">{{ entry.diesel|intcomma }}</th>
+                    <th colspan="6">{{ entry.rtgs|intcomma }}</th>
+                    <th colspan="6">{{ entry.commission|intcomma }}</th>
+                    <th colspan="6">{{ entry.total_balance|intcomma }}</th>
+                    <th colspan="6">{{ entry.status|title }}</th>
+                </tr>
+                <tr>
+                    <th rowspan="1" colspan="25">
+                        <!-- <div style="border: 5px;">
+                            {% for c in cash %}
+                                    {% if entry.id == c.cash_entry.id %}
+
+                                            <span>Entry Id:&nbsp;{{ entry.id }}</span><br>
+                                            <span>Cash Id:&nbsp;{{ c.id }}</span><br>
+                                            <span>Date:&nbsp;{{ c.cash_date }}</span><br>
+                                            <span>Cash:&nbsp;{{ c.cash_history }}</span>      
+                                    {% endif %}
+                                {% endfor %}
+                        </div> -->
+                    </th>
+                    <th rowspan="1" colspan="45">
+                        <div>
+                            <table style="height: 20px; border: lightgrey ;" class="table table-striped">
+                                <tr>
+                                    <th colspan="6"><h4 style="text-align: center; background-color: rgb(158, 243, 150);">Advance & Payments Received</h4></th>
+                                </tr>
+                                {% for c in cash %}
+                                    {% if entry.id == c.cash_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Cash Id:&nbsp;{{ c.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Cash:&nbsp;{{ c.cash_date }}</td>
+                                            <td colspan="3" align="left">{{ c.cash_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- For Diesel -->
+                                {% for d in diesel %}
+                                    {% if entry.id == d.diesel_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Diesel Id:&nbsp;{{ d.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Diesel:&nbsp;{{ d.diesel_date }}</td>
+                                            <td colspan="3" align="left">{{ d.diesel_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- For Rtgs -->
+                                {% for r in rtgs %}
+                                    {% if entry.id == r.rtgs_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Rtgs Id:&nbsp;{{ r.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Rtgs:&nbsp;{{ r.rtgs_date }}</td>
+                                            <td colspan="3" align="left">{{ r.rtgs_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </table>
+                        </div>
+                    </th>
+                </tr>
+                {% endfor %}
+                {% if sum_of_search_results %}
+                <tr>
+                    <td colspan="70">
+                        <h1 style="font-size: 15px">Total:{{ sum_of_search_results|intcomma }}</h1>
+                    </td>
+                </tr>
+                {% endif %}
+            </table><br><br><br>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- -----------------------Create PDF For All Entries---------------------------- -->
+
+{% if all_entry %}
+
+<head>
+    <style>
+        table {
+            height: 60px;
+            width: 100%;
+            border: 1px solid darkblue;
+        }
+    </style>
+</head>
+<div>
+    <div style="margin-top: 10%;margin-left: 5%">
+        <h1 align="center" style="font-weight: bold;font-size: 25px">ENTRIES</h1>
+        <div>
+            <table style="border: rgb(49, 49, 49);">
+                <tr style="font-size: 11px;background-color: lavender;" class="table_header">
+                    <th colspan="3">S.NO.</th>
+                    <th colspan="4">DATE</th>
+                    <th colspan="6">Firm Name</th>
+                    <th colspan="3">LR No.</th>
+                    <th colspan="6">VEHICLE NO.</th>
+                    <th colspan="6">LOCATION</th>
+                    <th colspan="6">FREIGHT AMOUNT</th>
+                    <th colspan="6">CASH</th>
+                    <th colspan="6">DIESEL</th>
+                    <th colspan="6">RTGS</th>
+                    <th colspan="6">COMM-<br>ISSION</th>
+                    <!-- <th colspan="6">COMPANY FREIGHT</th> -->
+                    <th colspan="6">TOTAL BALANCE</th>
+                    <th colspan="6">STATUS</th>
+                </tr>
+                {% for entry in all_entry %}
+                <tr>
+                    <th colspan="3">{{ forloop.revcounter }}</th>
+                    <th colspan="4">{{ entry.date }}</th>
+                    <th colspan="6">{{ entry.firm_name }}</th>
+                    <th colspan="3">{{ entry.lr_no }}</th>
+                    <th colspan="6">{{ entry.vehicle_no|upper }}</th>
+                    <th colspan="6">{{ entry.location|title }}</th>
+                    <th colspan="6">{{ entry.amount|intcomma }}</th>
+                    <th colspan="6">{{ entry.cash|intcomma }}</th>
+                    <th colspan="6">{{ entry.diesel|intcomma }}</th>
+                    <th colspan="6">{{ entry.rtgs|intcomma }}</th>
+                    <th colspan="6">{{ entry.commission|intcomma }}</th>
+                    <!-- <th colspan="6">{{ entry.company_frade|intcomma }}</th> -->
+                    <th colspan="6">{{ entry.total_balance|intcomma }}</th>
+                    <th colspan="6">{{ entry.status|title }}</th>
+                </tr>
+                <tr>
+                    <th rowspan="1" colspan="25">
+                        <!-- <div style="border: 5px;">
+                            {% for c in cash %}
+                                    {% if entry.id == c.cash_entry.id %}
+
+                                            <span>Entry Id:&nbsp;{{ entry.id }}</span><br>
+                                            <span>Cash Id:&nbsp;{{ c.id }}</span><br>
+                                            <span>Date:&nbsp;{{ c.cash_date }}</span><br>
+                                            <span>Cash:&nbsp;{{ c.cash_history }}</span>      
+                                    {% endif %}
+                                {% endfor %}
+                        </div> -->
+                    </th>
+                    <th rowspan="1" colspan="45">
+                        <div>
+                            <table style="height: 20px; border: lightgrey ;" class="table table-striped">
+                                <tr>
+                                    <th colspan="6"><h4 style="text-align: center; background-color: rgb(158, 243, 150);">Advance & Payments Received</h4></th>
+                                </tr>
+                                {% for c in cash %}
+                                    {% if entry.id == c.cash_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Cash Id:&nbsp;{{ c.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Cash:&nbsp;{{ c.cash_date }}</td>
+                                            <td colspan="3" align="left">{{ c.cash_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- For Diesel -->
+                                {% for d in diesel %}
+                                    {% if entry.id == d.diesel_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Diesel Id:&nbsp;{{ d.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Diesel:&nbsp;{{ d.diesel_date }}</td>
+                                            <td colspan="3" align="left">{{ d.diesel_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- For Rtgs -->
+                                {% for r in rtgs %}
+                                    {% if entry.id == r.rtgs_entry.id %}
+                                        <!-- <tr>
+                                            <td>Entry Id:&nbsp;{{ entry.id }}</td>
+                                            <td>Rtgs Id:&nbsp;{{ r.id }}</td>
+                                        </tr> -->
+                                        <tr>
+                                            <td colspan="3" align="left">&nbsp;&nbsp;Rtgs:&nbsp;{{ r.rtgs_date }}</td>
+                                            <td colspan="3" align="left">{{ r.rtgs_history }}</td>      
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </table>
+                        </div>
+                    </th>
+                </tr>
+                {% endfor %}
+            </table><br><br><br>
+        </div>
+    </div>
+</div>
+{% endif %}

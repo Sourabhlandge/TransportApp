@@ -1,0 +1,385 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% load humanize %}
+{% block content %}
+<style>
+    /* The Modal (background) */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+  }
+  
+  /* Modal Content/Box */
+  .modal-content {
+    background-color: #fefefe;
+    margin: 15% auto; /* 15% from the top and centered */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 60%; /* Could be more or less, depending on screen size */
+  }
+  
+  /* The Close Button */
+  .close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+  }
+  
+  .close:hover,
+  .close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .x{
+    margin-left: 98%;
+    margin-top: -31%;
+  }
+  .xhis{
+    margin-left: 98.5%;
+    margin-top: -27.5%;  
+  }
+
+@media screen and (max-width: 600px) {
+    .modal-content {
+        width: 90%;
+        margin-top: 40%;
+        margin-left: 5%;
+        margin-right: 0%;
+    }
+    .x{
+        margin-left: 98%;
+        margin-top: -86%;
+    }
+    .xhis{
+        margin-left: 98%;
+        margin-top: -77%;  
+    }
+}
+
+.my-custom-scrollbar {
+    position: relative;
+    height: 200px;
+    overflow: auto;
+}
+.table-wrapper-scroll-y {
+    display: block;
+}
+
+</style>
+<div>
+    <div class="res_list" style="overflow-x: auto">
+        <h1 style="font-weight: bold">ENTRIES&nbsp;
+        </h1>
+        <div>
+            {% if search_results %}
+            <a href="{% url 'add_entry' %}?id={{ firm_id }}" class="btn btn-outline-dark">Add Entry</a><br>&nbsp;&nbsp;
+            <form action="{% url 'search_result_pdf' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" value="{{ query }}" name="query">
+                <input type="hidden" value="{{ firm_id }}" name="firm_id">
+                <button style="margin-left: 0;" class="btn btn-outline-success">Download Pdf</button>
+            </form>
+            <!-- <a href="{% url 'search_result_pdf' %}?query={{ query }}" class="btn btn-outline-success">Download
+                Pdf</a>&nbsp; -->&nbsp;
+            
+                <form action="{% url 'export_excel' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" value="{{ query }}" name="excel">
+                    <input type="hidden" value="{{ firm_id }}" name="firm_id">
+                    <button class="btn btn-outline-primary">Export to Excel</button>
+                </form>&nbsp;&nbsp;<br><br>
+<!-- 
+            <a href="{% url 'export_excel' %}?excel={{ query }}" class="btn btn-outline-primary">Export to
+                Excel</a>&nbsp;&nbsp;<br><br> -->
+            <table>
+                <tr class="table_header">
+                    <th>S.NO.</th>
+                    <th>DATE</th>
+                    <th>Firm Name</th>
+                    <th>LR No.</th>
+                    <th>VEHICLE NO.</th>
+                    <th>LOCATION(From-To)</th>
+                    <th>FREIGHT AMOUNT</th>
+                    <th>CASH</th>
+                    <th>DIESEL</th>
+                    <th>RTGS</th>
+                    <th>COMMISSION</th>
+                    <th>COMPANY FREIGHT</th>
+                    <!-- <th>FRADE</th> -->
+                    <th>TOTAL BALANCE</th>
+                    <th>STATUS</th>
+                    <th>UPDATE</th>
+                    <th>DELETE</th>
+                </tr>
+                {% for entry in search_results %}
+                <tr>
+                    <th>{{ forloop.revcounter }}</th>
+                    <th>{{ entry.date }}</th>
+                    <th>{{ entry.firm_name|title }}</th>
+                    <th><a href="{{ entry.get_absolute_url }}">{{ entry.lr_no }}</a></th>
+                    <th>{{ entry.vehicle_no|upper }}</th>
+                    <th>{{ entry.location|title }}</th>
+                    <th>{{ entry.amount|intcomma }}</th>
+                    <!--*************************cash Popup"******************  -->
+<th>
+    {{ entry.cash|intcomma }}
+    
+    <div class="modal-open" data-modal="{{ entry.id }}">
+        {% comment %} <button type="submit">Add</button> {% endcomment %}
+        <img src="{% static "images/icons/edit.png" %}" style="width: 20px;height: 20x">
+    </div>
+    
+    <div class="modal" id="{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">Cash Add</h2>
+            <div class="modal-body">
+                {% comment %} <h2>Add cash</h2> {% endcomment %}
+                <form action="{% url 'add_popup_entry' %}" method="post">
+                    {% csrf_token %}
+                <input type="hidden" value="{{ entry.id }}" name="id" required>
+                <input type="hidden" name="col_name" value="cash" required>
+                    {% comment %} <p>{{ entry.id }}</p> {% endcomment %}
+                <input type="number" name="cash" required><br><br>
+                <input type="date" name = "date" required><br><br>
+                <input type="submit" value="update">
+                </form>
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close x">X</h3>
+            </div>
+        </div>
+    </div> 
+   
+    <div class="modal-open" data-modal="1/{{ entry.id }}">
+        <a href="#" class="cashanchore" data-eid="{{ entry.id }}">
+        <img src="{% static "images/icons/eye.png" %}" style="width: 20px;height: 20x">
+    </a>
+    </div>
+    <div class="modal" id="1/{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">Cash View</h2>
+            <div class="modal-body table-wrapper-scroll-y my-custom-scrollbar">
+                {% comment %} <h2>View Pop Up Successful</h2>
+                <p>{{ entry.id }}</p> {% endcomment %}
+                <table class="tcashbody table table-bordered table-striped mb-0">
+                    <tr>
+                        <th>Date</th>
+                        <th>Cash History</th>
+                    </tr>
+                    <!-- <tbody class="tcashbody"> -->
+                    {% for cash in entry_history %}
+                    <tr>
+                        <th>{{ cash.cash_date }}</th>
+                        <th>{{ cash.cash_history }}</th>
+                    </tr>
+                    {% endfor%}
+                    <!-- </tbody> -->
+                </table>
+      
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close xhis">X</h3>
+            </div>
+        </div>
+    </div>
+</th>
+
+<!--*************************diesel Popup"******************  -->
+<th>
+    {{ entry.diesel|intcomma }}
+    <div class="modal-open" data-modal="2/{{ entry.id }}">
+        <img src="{% static "images/icons/edit.png" %}" style="width: 20px;height: 20x">
+    </div>
+    
+    <div class="modal" id="2/{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">Diesel Add</h2>
+            <div class="modal-body">
+                {% comment %} <h2> Add Diesel</h2> {% endcomment %}
+                <form action="{% url 'add_popup_entry' %}" method="post">
+                    {% csrf_token %}
+                <input type="hidden" value="{{ entry.id }}" name="id" required>
+                <input type="hidden" name="col_name" value="diesel" required>
+                    {% comment %} <p>{{ entry.id }}</p> {% endcomment %}
+                <input type="number" name="cash" required><br><br>
+                <input type="date" name = "date" required><br><br>
+                <input type="submit" value="update">
+                </form>
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close x">X</h3>
+            </div>
+        </div>
+    </div> 
+
+    <div class="modal-open" data-modal="3/{{ entry.id }}">
+        <a href="#" class="dieselanchore" data-eid="{{ entry.id }}">
+        <img src="{% static "images/icons/eye.png" %}" style="width: 20px;height: 20x"></a>
+    </div>
+    <div class="modal" id="3/{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">Diesel View</h2>
+            <div class="modal-body table-wrapper-scroll-y my-custom-scrollbar">
+                {% comment %} <h2>Diesel View Pop Up Successful</h2>
+                {{ entry.id }} {% endcomment %}
+                <table class="tdieselbody table table-bordered table-striped mb-0">
+                    <tr>
+                        <th>Date</th>
+                        <th>Diesel History</th>
+                    </tr>
+                    {% for diesel in entry_history %}
+                    <tr>
+                        <th>{{ diesel.diesel_date }}</th>
+                        <th>{{ diesel.diesel_history }}</th>
+                    </tr>
+                    {% endfor%}
+                </table>
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close xhis">X</h3>
+            </div>
+        </div>
+    </div>
+    
+</th>
+
+<!--*************************rtgs Popup"******************  -->
+<th>
+    {{ entry.rtgs|intcomma }}
+
+    <div class="modal-open" data-modal="4/{{ entry.id }}">
+        <img src="{% static "images/icons/edit.png" %}" style="width: 20px;height: 20x">
+    </div>
+    
+    <div class="modal" id="4/{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">RTGS Add</h2>
+            <div class="modal-body">
+                {% comment %} <h2> Add Rtgs</h2> {% endcomment %}
+                <form action="{% url 'add_popup_entry' %}" method="post">
+                    {% csrf_token %}
+                <input type="hidden" value="{{ entry.id }}" name="id" required>
+                <input type="hidden" name="col_name" value="rtgs" required>
+                    {% comment %} <p>{{ entry.id }}</p> {% endcomment %}
+                <input type="number" name="cash" required><br><br>
+                <input type="date" name = "date" required><br><br>
+                <input type="submit" value="update">
+                </form>
+            
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close x">X</h3>
+            </div>
+        </div>
+    </div> 
+
+    <div class="modal-open" data-modal="5/{{ entry.id }}">
+        <a href="#" class="rtgsanchore" data-eid="{{ entry.id }}">
+        <img src="{% static "images/icons/eye.png" %}" style="width: 20px;height: 20x">
+        </a>
+    </div>
+    <div class="modal" id="5/{{ entry.id }}">
+        <div class="modal-content">
+            <h2 style="font-family: Cambria;color: crimson;font-size: 30px">RTGS view</h2>
+            <div class="modal-body table-wrapper-scroll-y my-custom-scrollbar">
+                {% comment %} <h2>View Pop Up Successful</h2>
+                <p>{{ entry.id }}</p> {% endcomment %}
+                    <table class="trtgsbody table table-bordered table-striped mb-0">
+                        <tr>
+                            <th>Date</th>
+                            <th>Rtgs History</th>
+                        </tr>
+                        {% for rtgs in entry_history %}
+                        <tr>
+                            <th>{{ rtgs.rtgs_date }}</th>
+                            <th>{{ rtgs.rtgs_history }}</th>
+                        </tr>
+                        {% endfor%}
+                    </table>
+            </div>
+            <div class="modal-close">
+                <h3 class="link modal-close xhis">X</h3>
+            </div>
+        </div>
+    </div>
+</th>
+                    <th>{{ entry.commission|intcomma }}</th>
+                    <!-- <th>{{ entry.frade|intcomma }}</th> -->
+                    <th>{{ entry.company_frade|intcomma }}</th>
+                    <th>{{ entry.total_balance|intcomma }}</th>
+                    <th>{{ entry.status|title }}</th>
+                    <th>
+                        <form action="{% url 'update_entry' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="u_id" value="{{ entry.id }}">
+                            <input type="hidden" name="firm_id" value="{{ firm_id }}">
+                            <button class="btn btn-outline-dark" type="submit">Update</button>
+                        </form>
+                    </th>
+                    <th>
+                        <a href="{% url 'delete_go' %}?delete={{ entry.id }}" role="button"
+                        class="btn btn-outline-danger">Delete</a>
+                    </th>
+                </tr>
+                {% endfor %}
+                {% if sum_of_search_results %}
+                <tr>
+                    <th colspan="15">Total:{{ sum_of_search_results|intcomma }}</th>
+                </tr>
+                <!-- {% elif sum_of_status %}
+                <tr>
+                    <th colspan="15">Total:{{ sum_of_status|intcomma }}</th>
+                </tr>
+                {% elif sum_of_lr_no %}
+                <tr>
+                    <th colspan="15">Total:{{ sum_of_lr_no|intcomma }}</th>
+                </tr> -->
+                {% endif %}
+            </table><br><br><br>
+            {% else %}
+            <h2>No Search Result Found!!!</h2>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<!-- JavaScript Coding for Popup Window Modal-->
+<script>
+    //geeting modal opening buttond
+    var modalBtns = document.querySelectorAll(".modal-open");
+
+    modalBtns.forEach(function(btn)
+    {
+        btn.onclick = function () {
+            var modal = btn.getAttribute("data-modal");
+
+            document.getElementById(modal).style.display = "block";
+        };
+    });
+
+    var closeBtns = document.querySelectorAll(".modal-close");
+
+    closeBtns.forEach(function (btn) {
+        btn.onclick =function () {
+            var modal = (btn.closest(".modal").style.display = "none");
+        };
+    });
+
+    window.onclick = function (e) {
+        if (e.target.className === "modal") {
+            e.target.style.display = "none";
+        }
+    };
+</script>
+{% include "ajax.html"%}
+{% endblock content %}
